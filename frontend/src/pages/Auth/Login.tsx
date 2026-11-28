@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/ambiental2.png";
 import { login } from "../../services/api";
 
@@ -43,7 +43,6 @@ export default function Login() {
         <div className="logo-area">
           <img src={logo} alt="Logo" />
           <h1>RASTREO AMBIENTAL</h1>
-          <p>Crear nueva cuenta</p>
         </div>
 
         <h1>Iniciar sesión</h1>
@@ -79,6 +78,10 @@ export default function Login() {
             {cargando ? "Ingresando..." : "Iniciar sesión"}
           </button>
         </form>
+
+        <p className="register-link">
+          ¿No tienes cuenta? <Link to="/register">Crear nueva cuenta</Link>
+        </p>
       </div>
     </div>
   );

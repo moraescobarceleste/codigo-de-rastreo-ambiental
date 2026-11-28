@@ -26,9 +26,9 @@ export default function Home() {
             <Link to="/register" className="btn2">Registrarse</Link>
           </div>
           <div className="features">
-            <div className="feature-card"><h3>Geolocalización</h3><span>Seguimiento en tiempo real</span></div>
-            <div className="feature-card"><h3>Reportes</h3><span>Gestión centralizada</span></div>
-            <div className="feature-card"><h3>Alertas</h3><span>Control ambiental activo</span></div>
+            <div className="feature-card"><h3>📍 Geolocalización</h3><span>Seguimiento en tiempo real</span></div>
+            <div className="feature-card"><h3>♻️ Reportes</h3><span>Gestión centralizada</span></div>
+            <div className="feature-card"><h3>🔔 Alertas</h3><span>Control ambiental activo</span></div>
           </div>
         </div>
       </section>
