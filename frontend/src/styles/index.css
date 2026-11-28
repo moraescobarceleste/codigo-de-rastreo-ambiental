@@ -375,3 +375,37 @@ tbody tr:hover { background: #eaf4e2; }
 .reciclaje-info span { font-size: 13px; color: var(--gris); }
 .reciclaje-acciones { display: flex; gap: 8px; }
 .reciclaje-fuente { font-size: 12px; color: var(--gris); }
+
+/* =========================
+   PANTALLAS CON DATOS REALES
+========================= */
+.mapa-box { width: 100%; border-radius: var(--radio); box-shadow: var(--sombra); margin-bottom: 14px; z-index: 0; }
+.descripcion { color: var(--gris); margin: -6px 0 18px; }
+.gps-datos { font-size: 14px; color: var(--verde-800); font-weight: 600; }
+.acciones-fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+td .acciones-fila { margin-top: 0; }
+.admin-card small { display: block; margin-top: 6px; color: var(--gris); font-size: 12px; position: relative; z-index: 1; }
+.admin-cards.resumen { margin-bottom: 22px; }
+.admin-cards.resumen .admin-card span { font-size: 34px; }
+
+.badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge-programada, .badge-recibido { background: #e6f1fb; color: #174a7a; }
+.badge-en_curso, .badge-en_revision { background: #fff6dc; color: #7a5a00; }
+.badge-completada, .badge-resuelto { background: #e3f5e1; color: #176b22; }
+.badge-cancelada, .badge-descartado { background: #fde8e8; color: #8f1a1a; }
+
+.reporte-card { background: #fff; padding: 18px 22px; border-radius: var(--radio); box-shadow: var(--sombra); border-left: 6px solid var(--verde-500); display: flex; flex-direction: column; gap: 6px; transition: .25s; }
+.reporte-card:hover { transform: translateX(5px); }
+.reporte-card small { color: var(--gris); }
+.reporte-card.prioridad-4 { border-left-color: #d94545; }
+.reporte-card.prioridad-3 { border-left-color: #e0a800; }
+.reporte-card.prioridad-2 { border-left-color: var(--verde-500); }
+.reporte-card.prioridad-1 { border-left-color: #9aa89f; }
+.reporte-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+.barras { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.barra-fila { display: grid; grid-template-columns: 190px 1fr 36px; align-items: center; gap: 12px; font-size: 14px; }
+.barra-pista { height: 14px; background: #edf3ea; border-radius: 999px; overflow: hidden; }
+.barra-relleno { height: 100%; background: var(--grad); border-radius: 999px; transition: width .8s ease; }
+.card h3 { color: var(--verde-800); }
+@media (max-width: 650px) { .barra-fila { grid-template-columns: 110px 1fr 30px; } }
