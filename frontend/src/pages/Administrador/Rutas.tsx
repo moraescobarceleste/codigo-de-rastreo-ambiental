@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { rutasApi, type PuntoRuta, type Ruta } from "../../services/api";
+import { apiRequest, rutasApi, type PuntoRuta, type Ruta } from "../../services/api";
+import { completarCoordenadas } from "../../services/geocodificar";
 
 export default function Rutas() {
   const [nombre, setNombre] = useState("");
@@ -8,6 +9,8 @@ export default function Rutas() {
   const [puntos, setPuntos] = useState<PuntoRuta[]>([{ direccion: "" }]);
   const [rutas, setRutas] = useState<Ruta[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [ubicando, setUbicando] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
 
@@ -26,26 +29,66 @@ export default function Rutas() {
   }, []);
 
   function cambiarPunto(i: number, direccion: string) {
-    setPuntos((prev) => prev.map((p, idx) => (idx === i ? { ...p, direccion } : p)));
+    // Si cambia la dirección, las coordenadas anteriores ya no sirven
+    setPuntos((prev) => prev.map((p, idx) => (idx === i ? { direccion, latitud: null, longitud: null } : p)));
   }
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
     setError("");
     setOk("");
+    setGuardando(true);
     try {
-      await rutasApi.crear({
-        nombre,
-        descripcion,
-        puntos: puntos.filter((p) => p.direccion.trim()),
-      });
+      const llenos = puntos.filter((p) => p.direccion.trim());
+      // Busca automáticamente las coordenadas de cada dirección
+      const { puntos: conCoord, fallidos } = await completarCoordenadas(llenos);
+      await rutasApi.crear({ nombre, descripcion, puntos: conCoord });
       setNombre("");
       setDescripcion("");
       setPuntos([{ direccion: "" }]);
-      setOk("Ruta guardada correctamente.");
+      setOk(
+        fallidos === 0
+          ? "Ruta guardada y ubicada en el mapa."
+          : `Ruta guardada. ${fallidos} dirección(es) no se pudieron ubicar en el mapa; escríbelas con más detalle (ej. «Calle 80 # 69-10»).`
+      );
       await cargar();
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar la ruta.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  // Para rutas ya creadas sin coordenadas
+  async function ubicar(r: Ruta) {
+    setError("");
+    setOk("");
+    setUbicando(r.id_ruta);
+    try {
+      const { ruta } = await apiRequest<{ ruta: Ruta }>(`/rutas/${r.id_ruta}`);
+      const { puntos: nuevos, fallidos } = await completarCoordenadas(ruta.puntos ?? []);
+      await apiRequest(`/rutas/${r.id_ruta}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          nombre: ruta.nombre,
+          descripcion: ruta.descripcion ?? "",
+          estado: ruta.estado,
+          puntos: nuevos.map((p) => ({
+            direccion: p.direccion,
+            latitud: p.latitud != null ? Number(p.latitud) : null,
+            longitud: p.longitud != null ? Number(p.longitud) : null,
+          })),
+        }),
+      });
+      setOk(
+        fallidos === 0
+          ? `Puntos de «${r.nombre}» ubicados en el mapa.`
+          : `«${r.nombre}»: ${fallidos} punto(s) no se pudieron ubicar. Revisa que la dirección sea completa.`
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudieron ubicar los puntos.");
+    } finally {
+      setUbicando(null);
     }
   }
 
@@ -73,6 +116,9 @@ export default function Rutas() {
           onChange={(e) => setDescripcion(e.target.value)} />
 
         <strong>Puntos de recolección (en orden)</strong>
+        <p className="descripcion" style={{ margin: 0 }}>
+          Escribe la dirección completa, por ejemplo «Calle 80 # 69-10». Al guardar, el sistema la ubica en el mapa automáticamente.
+        </p>
         {puntos.map((p, i) => (
           <input key={i} className="form-control" placeholder={`Dirección del punto ${i + 1}`} value={p.direccion}
             onChange={(e) => cambiarPunto(i, e.target.value)} />
@@ -81,7 +127,9 @@ export default function Rutas() {
           + Agregar punto
         </button>
 
-        <button className="btn btn-success" type="submit">Guardar ruta</button>
+        <button className="btn btn-success" type="submit" disabled={guardando}>
+          {guardando ? "Guardando y ubicando en el mapa..." : "Guardar ruta"}
+        </button>
       </form>
 
       {ok && <p className="success-message">{ok}</p>}
@@ -102,7 +150,14 @@ export default function Rutas() {
                   <td>{r.descripcion ?? "—"}</td>
                   <td>{r.total_puntos ?? 0}</td>
                   <td>{r.estado}</td>
-                  <td><button className="btn btn-danger btn-sm" onClick={() => eliminar(r)}>Eliminar</button></td>
+                  <td>
+                    <div className="acciones-fila">
+                      <button className="btn btn-primary btn-sm" disabled={ubicando === r.id_ruta} onClick={() => ubicar(r)}>
+                        {ubicando === r.id_ruta ? "Ubicando..." : "📍 Ubicar en mapa"}
+                      </button>
+                      <button className="btn btn-danger btn-sm" onClick={() => eliminar(r)}>Eliminar</button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
