@@ -7,6 +7,8 @@ import reportesRoutes from "./reportes.routes.js";
 import conductoresRoutes from "./conductores.routes.js";
 import usuariosRoutes from "./usuarios.routes.js";
 import notificacionesRoutes from "./notificaciones.routes.js";
+import novedadesRoutes from "./novedades.routes.js";
+import residuosRoutes from "./residuos.routes.js";
 
 const router = Router();
 
@@ -25,5 +27,7 @@ router.use("/reportes", reportesRoutes);
 router.use("/conductores", conductoresRoutes);
 router.use("/usuarios", usuariosRoutes);
 router.use("/notificaciones", notificacionesRoutes);
+router.use("/novedades", novedadesRoutes);
+router.use("/residuos", residuosRoutes);
 
 export default router;

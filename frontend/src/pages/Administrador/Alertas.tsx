@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { asignacionesApi, camionesApi, formatearFecha, reportesApi } from "../../services/api";
+import { apiRequest, asignacionesApi, camionesApi, formatearFecha, reportesApi } from "../../services/api";
+import { TIPOS_NOVEDAD, type Novedad } from "../../components/NovedadesConductor";
 import { TIPO } from "../../components/ListaReportes";
 
 type Alerta = { id: string; nivel: "critica" | "advertencia" | "informativa"; texto: string };
@@ -11,8 +12,11 @@ export default function Alertas() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([reportesApi.listar(), camionesApi.listar(), asignacionesApi.listar()])
-      .then(([reportes, camiones, asignaciones]) => {
+    Promise.all([
+      reportesApi.listar(), camionesApi.listar(), asignacionesApi.listar(),
+      apiRequest<{ novedades: Novedad[] }>("/novedades").then((r) => r.novedades).catch(() => [] as Novedad[]),
+    ])
+      .then(([reportes, camiones, asignaciones, novedades]) => {
         const lista: Alerta[] = [];
         reportes
           .filter((r) => r.estado === "recibido" || r.estado === "en_revision")
@@ -31,6 +35,15 @@ export default function Alertas() {
           .filter((a) => a.estado === "en_curso")
           .forEach((a) =>
             lista.push({ id: `a${a.id_asignacion}`, nivel: "informativa", texto: `Ruta «${a.ruta}» en curso con ${a.conductor} (${a.placa})` })
+          );
+        novedades
+          .filter((n) => n.estado === "abierta")
+          .forEach((n) =>
+            lista.push({
+              id: `n${n.id_novedad}`,
+              nivel: n.categoria === "falla" ? "advertencia" : "informativa",
+              texto: `${n.categoria === "falla" ? "Falla de vehículo" : "Incidencia"} (${TIPOS_NOVEDAD[n.categoria][n.tipo] ?? n.tipo}) reportada por ${n.conductor ?? "un conductor"}${n.placa ? ` · camión ${n.placa}` : ""}: ${n.descripcion}`,
+            })
           );
         setAlertas(lista);
       })

@@ -3,6 +3,9 @@ import GpsPagina from "../components/GpsPagina";
 import ListaAsignaciones from "../components/ListaAsignaciones";
 import ListaReportes, { PRIORIDAD } from "../components/ListaReportes";
 import AvisosPanel from "../components/AvisosPanel";
+import NovedadesConductor from "../components/NovedadesConductor";
+import NovedadesPendientes from "../components/NovedadesPendientes";
+import RegistroResiduos from "./Funcionario/RegistroResiduos";
 
 type Props = { title: string; back: string };
 
@@ -31,6 +34,12 @@ export default function GenericModule({ title, back }: Props) {
     /* ---------- CONDUCTOR ---------- */
     case "conductor:GPS":
       return <GpsPagina titulo="Control GPS" back={back} />;
+
+    case "conductor:Reportes":
+      return <NovedadesConductor categoria="incidencia" back={back} />;
+
+    case "conductor:Fallas":
+      return <NovedadesConductor categoria="falla" back={back} />;
 
     case "conductor:Historial":
       return (
@@ -99,6 +108,7 @@ export default function GenericModule({ title, back }: Props) {
           titulo="Reportes de la operación"
           back={back}
           descripcion="Todos los reportes de los ciudadanos. Cambia su estado según avance la gestión."
+          extra={<NovedadesPendientes />}
           mostrarCiudadano
           acciones={(r) => [
             ...(r.estado === "recibido" ? [{ estado: "en_revision" as const, texto: "Pasar a revisión", clase: "btn-primary" }] : []),
@@ -107,6 +117,9 @@ export default function GenericModule({ title, back }: Props) {
           ]}
         />
       );
+
+    case "funcionario:Basura":
+      return <RegistroResiduos back={back} />;
 
     case "funcionario:Prioridad":
       return (

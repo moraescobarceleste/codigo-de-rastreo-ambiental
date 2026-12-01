@@ -423,3 +423,8 @@ td .acciones-fila { margin-top: 0; }
 .badge-nivel-informativa { background: #e6f1fb; color: #174a7a; }
 .badge-nivel-advertencia { background: #fff6dc; color: #7a5a00; }
 .badge-nivel-critica { background: #fde8e8; color: #8f1a1a; }
+
+/* Novedades de conductores, residuos y mapa de rutas */
+.badge-abierta { background: #fff6dc; color: #7a5a00; }
+.badge-atendida { background: #e3f5e1; color: #176b22; }
+.lista-puntos { padding-left: 20px; color: var(--texto); line-height: 1.8; }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { asignacionesApi, reportesApi, type Asignacion, type Reporte } from "../../services/api";
+import { apiRequest, asignacionesApi, reportesApi, type Asignacion, type Reporte } from "../../services/api";
+import { TIPO_RESIDUO } from "../Funcionario/RegistroResiduos";
 import { ESTADO_REPORTE, TIPO } from "../../components/ListaReportes";
 
 function Barras({ datos }: { datos: [string, number][] }) {
@@ -21,12 +22,19 @@ function Barras({ datos }: { datos: [string, number][] }) {
 export default function Analisis() {
   const [reportes, setReportes] = useState<Reporte[]>([]);
   const [asignaciones, setAsignaciones] = useState<Asignacion[]>([]);
+  const [residuos, setResiduos] = useState<[string, number][]>([]);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    Promise.all([reportesApi.listar(), asignacionesApi.listar()])
-      .then(([r, a]) => { setReportes(r); setAsignaciones(a); })
+    Promise.all([
+      reportesApi.listar(), asignacionesApi.listar(),
+      apiRequest<{ resumen: { tipo_residuo: string; total_kg: string | number }[] }>("/residuos").then((x) => x.resumen).catch(() => []),
+    ])
+      .then(([r, a, res]) => {
+        setReportes(r); setAsignaciones(a);
+        setResiduos(res.map((x) => [TIPO_RESIDUO[x.tipo_residuo] ?? x.tipo_residuo, Number(x.total_kg)] as [string, number]));
+      })
       .catch((e) => setError(e instanceof Error ? e.message : "No se pudieron cargar los datos."))
       .finally(() => setCargando(false));
   }, []);
@@ -78,6 +86,7 @@ export default function Analisis() {
           <div className="card"><h3>Reportes por tipo</h3>{porTipo.length ? <Barras datos={porTipo} /> : <p>Sin datos todavía.</p>}</div>
           <div className="card"><h3>Reportes por estado</h3>{porEstado.length ? <Barras datos={porEstado} /> : <p>Sin datos todavía.</p>}</div>
           <div className="card"><h3>Zonas con más reportes pendientes</h3>{puntosCriticos.length ? <Barras datos={puntosCriticos} /> : <p>No hay reportes pendientes.</p>}</div>
+          <div className="card"><h3>Residuos recolectados (kg)</h3>{residuos.length ? <Barras datos={residuos} /> : <p>Aún no hay registros de residuos.</p>}</div>
           <div className="card"><h3>Rutas por estado</h3>{porEstadoRuta.length ? <Barras datos={porEstadoRuta} /> : <p>Sin rutas asignadas.</p>}</div>
         </>
       )}
