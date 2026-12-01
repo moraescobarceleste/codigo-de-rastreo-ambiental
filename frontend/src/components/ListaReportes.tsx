@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { formatearFecha, reportesApi, type EstadoReporte, type Reporte, type TipoReporte } from "../services/api";
 
@@ -13,6 +13,7 @@ type Props = {
   vacio?: string;
   acciones?: (r: Reporte) => Accion[];
   mostrarCiudadano?: boolean;
+  extra?: ReactNode;
 };
 
 export const TIPO: Record<TipoReporte, string> = {
@@ -40,7 +41,7 @@ export const PRIORIDAD: Record<TipoReporte, number> = {
 export default function ListaReportes({
   titulo, back, descripcion, filtro = () => true,
   ordenar = (a, b) => new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime(),
-  vacio = "No hay reportes para mostrar.", acciones, mostrarCiudadano = false,
+  vacio = "No hay reportes para mostrar.", acciones, mostrarCiudadano = false, extra,
 }: Props) {
   const [todos, setTodos] = useState<Reporte[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -75,6 +76,7 @@ export default function ListaReportes({
       <Link to={back} className="btn btn-dark">Volver</Link>
       <h2 className="page-title">{titulo}</h2>
       {descripcion && <p className="descripcion">{descripcion}</p>}
+      {extra}
       {error && <p className="error-message">{error}</p>}
       {cargando && <p>Cargando...</p>}
       {!cargando && !error && filas.length === 0 && <div className="card"><p>{vacio}</p></div>}

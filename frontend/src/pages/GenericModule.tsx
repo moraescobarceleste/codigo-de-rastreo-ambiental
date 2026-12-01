@@ -2,6 +2,7 @@ import SimplePage from "../components/SimplePage";
 import GpsPagina from "../components/GpsPagina";
 import ListaAsignaciones from "../components/ListaAsignaciones";
 import ListaReportes, { PRIORIDAD } from "../components/ListaReportes";
+import AvisosPanel from "../components/AvisosPanel";
 
 type Props = { title: string; back: string };
 
@@ -19,9 +20,10 @@ export default function GenericModule({ title, back }: Props) {
     case "ciudadano:Novedades del sistema":
       return (
         <ListaReportes
-          titulo="Novedades de tus reportes"
+          titulo="Novedades del sistema"
           back={back}
-          descripcion="Aquí ves en qué estado está cada reporte que enviaste."
+          extra={<AvisosPanel max={10} />}
+          descripcion="Avisos del administrador y el estado de los reportes que enviaste."
           vacio="Todavía no has enviado reportes. Cuando reportes un incidente, aquí verás su avance."
         />
       );

@@ -414,3 +414,12 @@ td .acciones-fila { margin-top: 0; }
 .badge-rol-conductor { background: #fff6dc; color: #7a5a00; }
 .badge-rol-funcionario { background: #e6f1fb; color: #174a7a; }
 .badge-rol-administrador { background: #ece4fb; color: #4a2a8a; }
+
+/* Notificaciones / avisos */
+.avisos { margin-bottom: 22px; }
+.avisos-titulo { color: var(--verde-800); font-size: 18px; margin-bottom: 10px; }
+.avisos .alert { display: flex; flex-direction: column; gap: 2px; }
+.avisos .alert small { opacity: .7; font-size: 12px; }
+.badge-nivel-informativa { background: #e6f1fb; color: #174a7a; }
+.badge-nivel-advertencia { background: #fff6dc; color: #7a5a00; }
+.badge-nivel-critica { background: #fde8e8; color: #8f1a1a; }

@@ -6,6 +6,7 @@ import asignacionesRoutes from "./asignaciones.routes.js";
 import reportesRoutes from "./reportes.routes.js";
 import conductoresRoutes from "./conductores.routes.js";
 import usuariosRoutes from "./usuarios.routes.js";
+import notificacionesRoutes from "./notificaciones.routes.js";
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use("/asignaciones", asignacionesRoutes);
 router.use("/reportes", reportesRoutes);
 router.use("/conductores", conductoresRoutes);
 router.use("/usuarios", usuariosRoutes);
+router.use("/notificaciones", notificacionesRoutes);
 
 export default router;
