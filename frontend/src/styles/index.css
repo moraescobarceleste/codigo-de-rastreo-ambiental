@@ -409,3 +409,8 @@ td .acciones-fila { margin-top: 0; }
 .barra-relleno { height: 100%; background: var(--grad); border-radius: 999px; transition: width .8s ease; }
 .card h3 { color: var(--verde-800); }
 @media (max-width: 650px) { .barra-fila { grid-template-columns: 110px 1fr 30px; } }
+
+.badge-rol-ciudadano { background: #e3f5e1; color: #176b22; }
+.badge-rol-conductor { background: #fff6dc; color: #7a5a00; }
+.badge-rol-funcionario { background: #e6f1fb; color: #174a7a; }
+.badge-rol-administrador { background: #ece4fb; color: #4a2a8a; }
